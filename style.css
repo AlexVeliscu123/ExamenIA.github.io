@@ -667,3 +667,38 @@ body { -webkit-tap-highlight-color: transparent; }
   /* 16px en los campos de texto para que el móvil no haga zoom al escribir */
   .chat-head input, .chat-form input { font-size: 16px; }
 }
+
+
+/* Pregunta fija arriba en las preguntas de varias partes (concepto + biblioteca) */
+#question.sticky-q {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 0 14px;
+  padding: 10px 0;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Probabilidad >= 80 %: se convierte en botón para hacer el examen */
+.prob.ready {
+  cursor: pointer;
+  height: auto;
+  min-height: 44px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  border-radius: 22px;
+  flex-wrap: wrap;
+  max-width: calc(100vw - 150px);
+  background: var(--ok-bg);
+  animation: prob-pulse 1.8s ease-in-out infinite;
+}
+.prob.ready .prob-label { color: var(--text); }
+.prob.ready:hover { transform: translateY(-2px); }
+@keyframes prob-pulse {
+  0%, 100% { box-shadow: var(--shadow); }
+  50% { box-shadow: 0 0 0 6px var(--ok-bg), var(--shadow); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prob.ready { animation: none; }
+}

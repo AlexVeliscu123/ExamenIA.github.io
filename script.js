@@ -4,8 +4,14 @@
   const MODES = {
     teoria: { name: "Test teórico", badge: "📘 Test teórico", unit: "preguntas", hint: "Atajos: A–D o 1–4 para responder · Enter para continuar" },
     nlp: { name: "Ejercicio 1: NLP y bibliotecas", badge: "💬 NLP y bibliotecas", unit: "situaciones", hint: "Elige el concepto y la biblioteca · Atajos: A–E o 1–5 · Enter para continuar" },
-    regre: { name: "Ejercicio 2: tipo de regresión", badge: "📈 Tipo de regresión", unit: "casos", hint: "Atajos: A–D o 1–4 para responder · Enter para continuar" }
+    regre: { name: "Ejercicio 2: tipo de regresión", badge: "📈 Tipo de regresión", unit: "casos", hint: "Atajos: A–D o 1–4 para responder · Enter para continuar" },
+    examen: { name: "Simulación de examen", badge: "🎓 Examen", unit: "preguntas", hint: "Examen: 20 de teoría y 5 de práctica (3 de NLP y 2 de regresión) · Atajos: A–E o 1–5 · Enter para continuar" }
   };
+  // Tests normales (el examen no tiene tarjeta propia ni cuenta para la probabilidad)
+  const TESTS = Object.keys(MODES).filter((k) => k !== "examen");
+  // Cuántas preguntas aleatorias de cada parte entran en el examen
+  const EXAMEN = { teoria: 20, nlp: 3, regre: 2 };
+  const PROB_EXAMEN = 80; // % de probabilidad a partir del cual se desbloquea el examen
 
   // Tipo por defecto, numeración y partes (cada pregunta tiene una o varias respuestas que elegir)
   let numTeoria = 0;
@@ -29,7 +35,7 @@
     Object.entries(screens).forEach(([k, el]) => el.classList.toggle("hidden", k !== name));
     window.scrollTo({ top: 0 });
     // Avisa al contador de personas en línea de dónde está esta persona
-    const estado = name === "quiz" ? mode : "menu";
+    const estado = name === "quiz" ? (mode === "examen" ? "teoria" : mode) : "menu";
     $("prob").classList.toggle("away", estado !== "menu");
     window.__estado = estado;
     window.dispatchEvent(new CustomEvent("estado-test", { detail: estado }));
@@ -94,7 +100,7 @@
     return sum / w;
   }
   function probabilidad() {
-    const scores = Object.keys(MODES).map(scoreOf).filter((s) => s !== null);
+    const scores = TESTS.map(scoreOf).filter((s) => s !== null);
     if (!scores.length) return null;
     const media = scores.reduce((a, b) => a + b, 0) / scores.length;
     const p = 1 / (1 + Math.exp(-10 * (media - NOTA_APROBADO)));
@@ -103,11 +109,18 @@
   function paintProb() {
     const p = probabilidad();
     const box = $("prob");
-    $("prob-val").textContent = p === null ? "Haz un test" : `${p}%`;
+    const ready = p !== null && p >= PROB_EXAMEN;
+    box.classList.toggle("ready", ready);
+    box.setAttribute("role", ready ? "button" : "status");
+    if (ready) box.setAttribute("tabindex", "0"); else box.removeAttribute("tabindex");
+    box.querySelector(".prob-label").textContent = ready ? "🎓 ¿Te crees preparado para el examen?" : "🎯 Aprobar";
+    $("prob-val").textContent = p === null ? "Haz un test" : ready ? `${p}% · Hacer examen →` : `${p}%`;
     box.style.setProperty("--prob-color", p === null ? "var(--muted)" : p >= 70 ? "var(--ok)" : p >= 40 ? "var(--primary)" : "var(--bad)");
     box.title = p === null
       ? "Haz algún test para calcular tu probabilidad de aprobar"
-      : "Probabilidad estimada de aprobar, según tus últimos intentos en los tests";
+      : ready
+        ? "Pulsa para hacer la simulación de examen"
+        : "Probabilidad estimada de aprobar, según tus últimos intentos en los tests";
   }
 
   const esPractica = (t) => t === "nlp" || t === "regre";
@@ -120,7 +133,7 @@
   function refreshMenu() {
     paintProb();
     $("count-practica").textContent = "2 ejercicios · " + (indicesOf("nlp").length + indicesOf("regre").length) + " preguntas";
-    Object.keys(MODES).forEach((t) => {
+    TESTS.forEach((t) => {
       const n = indicesOf(t).length;
       $("count-" + t).textContent = `${n} ${MODES[t].unit}`;
       const best = getBest(t);
@@ -129,17 +142,24 @@
   }
 
   // ---------- Test ----------
-  function startQuiz(t, indices, isRetry) {
+  function startQuiz(t, indices, isRetry, keepOrder) {
     mode = t;
     retrying = !!isRetry;
     order = indices.slice();
-    if ($("shuffle").checked) shuffleArray(order);
+    if ($("shuffle").checked && !keepOrder) shuffleArray(order);
     current = 0;
     givenAnswers = {};
     $("mode-name").textContent = retrying ? `${MODES[t].name} · Repaso de fallos` : MODES[t].name;
     $("hint").textContent = MODES[t].hint;
     show("quiz");
     renderQuestion();
+  }
+
+  // Simulación de examen: preguntas aleatorias de teoría y de cada práctica (teoría primero, luego práctica)
+  function startExam() {
+    const pick = (t, n) => shuffleArray(indicesOf(t)).slice(0, n);
+    const indices = [...pick("teoria", EXAMEN.teoria), ...pick("nlp", EXAMEN.nlp), ...pick("regre", EXAMEN.regre)];
+    startQuiz("examen", indices, false, true);
   }
 
   function renderQuestion() {
@@ -150,6 +170,8 @@
     $("bar-fill").style.width = `${(current / order.length) * 100}%`;
     $("badge").textContent = MODES[item.t].badge;
     $("question").textContent = item.t === "teoria" ? item.q : `${item.n}) ${item.q}`;
+    // En las preguntas con varias partes (concepto + biblioteca) la pregunta se queda fija arriba al bajar
+    $("question").classList.toggle("sticky-q", item.partes.length > 1);
     $("feedback").textContent = "";
     $("feedback").className = "feedback";
     $("just").classList.add("hidden");
@@ -264,7 +286,10 @@
     // Solo se guarda la mejor nota en intentos completos (no en repasos de fallos)
     const bestMsg = $("best-msg");
     bestMsg.textContent = "";
-    if (!retrying) {
+    $("btn-restart").textContent = mode === "examen" ? "Nuevo examen" : "Repetir este test";
+    if (mode === "examen" && !retrying) {
+      bestMsg.textContent = `Nota: ${((ok / total) * 10).toFixed(1)} / 10 · ${pct >= 50 ? "Aprobado ✅" : "Suspenso ❌"}`;
+    } else if (!retrying) {
       saveHist(mode, ok / total);
       const isNew = saveBest(mode, ok, total);
       if (isNew && pct > 0) bestMsg.textContent = "⭐ ¡Nuevo récord personal!";
@@ -334,6 +359,13 @@
     });
   });
   $("btn-next").addEventListener("click", next);
+  // Con 80 % o más, el recuadro de la probabilidad lanza la simulación de examen
+  const probBox = $("prob");
+  const lanzaExamen = () => { if (probabilidad() >= PROB_EXAMEN) startExam(); };
+  probBox.addEventListener("click", lanzaExamen);
+  probBox.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); lanzaExamen(); }
+  });
   $("btn-exit").addEventListener("click", backToMenu);
   $("btn-menu").addEventListener("click", backToMenu);
   document.querySelectorAll("[data-open]").forEach((card) => {
@@ -343,7 +375,10 @@
   // Las dos casillas de "mezclar" van sincronizadas
   $("shuffle").addEventListener("change", () => { $("shuffle2").checked = $("shuffle").checked; });
   $("shuffle2").addEventListener("change", () => { $("shuffle").checked = $("shuffle2").checked; });
-  $("btn-restart").addEventListener("click", () => startQuiz(mode, indicesOf(mode), false));
+  $("btn-restart").addEventListener("click", () => {
+    if (mode === "examen") startExam();
+    else startQuiz(mode, indicesOf(mode), false);
+  });
   $("btn-retry-wrong").addEventListener("click", () => {
     startQuiz(mode, order.filter((qi) => !isOk(qi)), true);
   });
