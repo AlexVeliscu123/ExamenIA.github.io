@@ -7,6 +7,14 @@
         ".validate": "newData.hasChild('estado') && newData.child('estado').isString()"
       }
     },
+    "usuarios": {
+      ".read": true,
+      ".indexOn": ["ts"],
+      "$id": {
+        ".write": "newData.exists()",
+        ".validate": "newData.hasChildren(['n','ts']) && newData.child('n').isString() && newData.child('n').val().length >= 2 && newData.child('n').val().length <= 20 && newData.child('ts').isNumber() && newData.child('ts').val() <= now"
+      }
+    },
     "chat": {
       ".read": true,
       ".indexOn": ["ts"],

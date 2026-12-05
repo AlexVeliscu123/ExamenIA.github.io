@@ -22,9 +22,7 @@ const input = $("chat-input");
 const nameInput = $("chat-name");
 const badge = $("chat-badge");
 
-const NAME_KEY = "test-ia-chat-nombre";
 const MAX_MSG = 200;
-const MAX_NAME = 20;
 const VIDA_MS = 12 * 60 * 60 * 1000; // los mensajes duran 12 horas
 const REVISAR_CADA_MS = 30 * 60 * 1000; // limpieza cada 30 min mientras la web está abierta
 let desfase = 0; // diferencia entre el reloj del servidor y el de este dispositivo
@@ -35,18 +33,14 @@ let sinLeer = 0;
 let ultimoEnvio = 0;
 let cargaInicial = true;
 
-// Nombre guardado o uno aleatorio
-let nombre = "";
-try { nombre = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
-if (!nombre) nombre = "Anónimo" + Math.floor(1000 + Math.random() * 9000);
+// El nombre es el de usuario (nombre.js); en el chat solo se muestra
+let nombre = window.__nombre || "Anónimo";
 nameInput.value = nombre;
-nameInput.maxLength = MAX_NAME;
+nameInput.readOnly = true;
 input.maxLength = MAX_MSG;
-
-nameInput.addEventListener("change", () => {
-  nombre = nameInput.value.trim().slice(0, MAX_NAME) || "Anónimo" + Math.floor(1000 + Math.random() * 9000);
+window.addEventListener("nombre-usuario", (e) => {
+  nombre = e.detail;
   nameInput.value = nombre;
-  try { localStorage.setItem(NAME_KEY, nombre); } catch (e) {}
 });
 
 function setBadge() {

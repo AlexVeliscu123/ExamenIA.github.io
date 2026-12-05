@@ -185,10 +185,20 @@
     item.partes.forEach((parte, n) => {
       const group = document.createElement("div");
       group.className = "options group";
+      // Las partes con título (concepto y biblioteca) van en un desplegable
+      let list = group;
       if (parte.titulo) {
-        const h = document.createElement("h4");
-        h.textContent = parte.titulo;
-        group.appendChild(h);
+        group.classList.add("drop");
+        const head = document.createElement("button");
+        head.type = "button";
+        head.className = "drop-head";
+        head.innerHTML = '<span class="drop-info"><span class="drop-title"></span><span class="drop-value">Pulsa para elegir</span></span><span class="drop-arrow" aria-hidden="true">▾</span>';
+        head.querySelector(".drop-title").textContent = parte.titulo;
+        head.setAttribute("aria-expanded", "false");
+        head.addEventListener("click", () => setOpen(group, !group.classList.contains("open")));
+        list = document.createElement("div");
+        list.className = "options drop-list hidden";
+        group.append(head, list);
       }
       parte.o.forEach((text, i) => {
         const btn = document.createElement("button");
@@ -198,10 +208,20 @@
         btn.querySelector(".letter").textContent = letterOf(i);
         btn.querySelector(".txt").textContent = text;
         btn.addEventListener("click", () => choose(n, i));
-        group.appendChild(btn);
+        list.appendChild(btn);
       });
       box.appendChild(group);
     });
+  }
+
+  // Abre o cierra un desplegable. Antes de responder solo queda uno abierto.
+  function setOpen(group, open) {
+    if (open && !answered) {
+      $("options").querySelectorAll(".drop.open").forEach((g) => { if (g !== group) setOpen(g, false); });
+    }
+    group.classList.toggle("open", open);
+    group.querySelector(".drop-list").classList.toggle("hidden", !open);
+    group.querySelector(".drop-head").setAttribute("aria-expanded", String(open));
   }
 
   // Marca la opción i de la parte n. Se corrige cuando todas las partes tienen respuesta.
@@ -210,6 +230,11 @@
     picks[n] = i;
     const groups = $("options").querySelectorAll(".group");
     groups[n].querySelectorAll(".option").forEach((b, idx) => b.classList.toggle("selected", idx === i));
+    if (groups[n].classList.contains("drop")) {
+      groups[n].classList.add("chosen");
+      groups[n].querySelector(".drop-value").textContent = QUESTIONS[order[current]].partes[n].o[i];
+      setOpen(groups[n], false);
+    }
     if (picks.every((p) => p !== null)) correct();
   }
 
@@ -228,6 +253,12 @@
         else if (idx === picks[n]) b.classList.add("wrong");
         else b.classList.add("dim");
       });
+      // El desplegable se pone verde o rojo; si está mal, se abre para ver la correcta
+      if (group.classList.contains("drop")) {
+        const fine = picks[n] === a;
+        group.classList.add(fine ? "correct" : "wrong");
+        setOpen(group, !fine);
+      }
     });
 
     const ok = isOk(qIndex);
@@ -352,7 +383,7 @@
   }
 
   // ---------- Eventos ----------
-  document.querySelectorAll(".mode-card").forEach((card) => {
+  document.querySelectorAll(".mode-card[data-mode]").forEach((card) => {
     card.addEventListener("click", () => {
       const t = card.dataset.mode;
       startQuiz(t, indicesOf(t), false);

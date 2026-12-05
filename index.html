@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#6366f1">
   <title>Test de Inteligencia Artificial</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=7">
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=18">
   <script>
     // Aplica el tema guardado antes de pintar la página (evita parpadeos)
     try {
@@ -26,10 +26,22 @@
   </div>
 
   <!-- Personas en línea: arriba a la derecha, al lado del botón de tema (se rellena desde presencia.js) -->
-  <div id="online" class="online hidden" role="status" aria-live="polite" title="Personas conectadas ahora mismo">
+  <div id="online" class="online hidden" role="status" aria-live="polite" aria-label="Personas en línea">
     <span class="online-main"><span class="online-dot"></span><span id="online-total"></span></span>
-    <p class="online-detail" id="online-detail"></p>
+    <div class="online-detail" id="online-detail"></div>
   </div>
+
+  <!-- Nombre de usuario: solo se pide la primera vez (nombre.js) -->
+  <dialog id="nombre-dialog" class="nombre-dialog" aria-labelledby="nombre-titulo">
+    <form id="nombre-form" novalidate>
+      <span class="hero-icon">👋</span>
+      <h2 id="nombre-titulo">¿Cómo te llamas?</h2>
+      <p class="muted">Elige tu nombre de usuario. Todo el mundo en la web podrá verlo, junto a tu última conexión.</p>
+      <input id="nombre-input" type="text" maxlength="20" placeholder="Nombre de usuario" aria-label="Nombre de usuario" autocomplete="nickname" autofocus>
+      <p id="nombre-error" class="nombre-error" aria-live="polite"></p>
+      <button type="submit" class="btn primary">Entrar</button>
+    </form>
+  </dialog>
 
   <div class="bg-glow" aria-hidden="true"></div>
   <main class="app">
@@ -182,11 +194,12 @@
     </form>
   </section>
 
+  <script src="nombre.js?v=1"></script>
   <script src="questions.js?v=8"></script>
   <script src="practica.js?v=8"></script>
-  <script src="script.js?v=11"></script>
+  <script src="script.js?v=12"></script>
   <script src="asistente.js?v=2"></script>
-  <script type="module" src="presencia.js?v=9"></script>
-  <script type="module" src="chat.js?v=4"></script>
+  <script type="module" src="presencia.js?v=10"></script>
+  <script type="module" src="chat.js?v=5"></script>
 </body>
 </html>
