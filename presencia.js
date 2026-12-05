@@ -3,7 +3,7 @@
 // "usuarios": nombre y hora de la última conexión de cada persona. Lo puede ver todo el mundo.
 // Las claves de Firebase para web son públicas por diseño; lo que protege los datos son las reglas.
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getDatabase, ref, push, set, onValue, onDisconnect, query, orderByChild, limitToLast, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { getDatabase, ref, push, set, get, remove, onValue, onDisconnect, query, orderByChild, limitToLast, endAt, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAF1vUEsuYQzJ7GKepZMw12mAuzkFq2yhA",
@@ -21,6 +21,7 @@ const panel = document.getElementById("online-detail");
 
 const SITIOS = { menu: "en el menú", teoria: "en el test teórico", nlp: "en el ejercicio 1", regre: "en el ejercicio 2" };
 const MAX_USUARIOS = 50;
+const VIDA_MS = 24 * 60 * 60 * 1000; // la última conexión se borra a las 24 horas
 
 let conexiones = []; // pestañas abiertas ahora mismo
 let usuarios = [];   // personas que han entrado alguna vez
@@ -82,7 +83,7 @@ function pintar() {
   seccion("En línea", [...activos].map(([id, c]) =>
     fila((c.n || "Sin nombre") + (id === window.__uid ? " (tú)" : ""), SITIOS[c.estado] || "", true)));
   seccion("Última vez en línea", usuarios
-    .filter((u) => !activos.has(u.uid))
+    .filter((u) => !activos.has(u.uid) && u.ts > Date.now() + desfase - VIDA_MS)
     .sort((a, b) => b.ts - a.ts)
     .map((u) => fila(u.n, ultimaVez(u.ts), false)));
   panel.scrollTop = scroll;
@@ -126,7 +127,16 @@ try {
   window.addEventListener("estado-test", (e) => { estado = e.detail; publicar(); });
   window.addEventListener("nombre-usuario", () => { publicar(); registrar(); });
 
-  onValue(ref(db, ".info/serverTimeOffset"), (s) => { desfase = s.val() || 0; });
+  // Limpieza: borra de Firebase a quien lleva más de 24 horas sin conectarse
+  const limpiar = async () => {
+    try {
+      const limite = Date.now() + desfase - VIDA_MS;
+      const viejos = await get(query(ref(db, "usuarios"), orderByChild("ts"), endAt(limite)));
+      viejos.forEach((hijo) => { remove(hijo.ref).catch(() => {}); });
+    } catch (e) { /* sin permisos o sin conexión: se ignora */ }
+  };
+  onValue(ref(db, ".info/serverTimeOffset"), (s) => { desfase = s.val() || 0; limpiar(); });
+  setInterval(limpiar, 30 * 60 * 1000); // se repite cada 30 min mientras la web está abierta
 
   onValue(
     ref(db, "presencia"),

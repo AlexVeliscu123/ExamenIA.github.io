@@ -11,7 +11,7 @@
       ".read": true,
       ".indexOn": ["ts"],
       "$id": {
-        ".write": "newData.exists()",
+        ".write": "newData.exists() || data.child('ts').val() < now - 86400000",
         ".validate": "newData.hasChildren(['n','ts']) && newData.child('n').isString() && newData.child('n').val().length >= 2 && newData.child('n').val().length <= 20 && newData.child('ts').isNumber() && newData.child('ts').val() <= now"
       }
     },

@@ -20,7 +20,7 @@ Web con tres pruebas independientes que funciona en PC, móvil y tablet sin inst
 - Botón ☀️/🌙 (arriba a la derecha) para cambiar de tema a mano; se recuerda tu elección
 - Icono propio en la pestaña del navegador (`favicon.svg`)
 - Nombre de usuario: se pide solo la primera vez y se guarda en el navegador (`nombre.js`). El chat usa el mismo nombre
-- Lista de personas en línea (nombre y en qué test están) y última conexión del resto (`presencia.js`, con Firebase Realtime Database). Los nombres son públicos. Requiere publicar en Firebase las reglas de `reglas-firebase.json`
+- Lista de personas en línea (nombre y en qué test están) y última conexión del resto (`presencia.js`, con Firebase Realtime Database). Los nombres son públicos y la última conexión se borra a las 24 horas. Requiere publicar en Firebase las reglas de `reglas-firebase.json`
 
 ## Publicar en GitHub Pages
 
