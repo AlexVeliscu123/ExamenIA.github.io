@@ -1,11 +1,11 @@
 (function () {
   const $ = (id) => document.getElementById(id);
-  const LETTERS = ["A", "B", "C", "D", "E"];
+  const LETTERS = ["A", "B", "C", "D", "E", "F"];
   const MODES = {
     teoria: { name: "Test teórico", badge: "📘 Test teórico", unit: "preguntas", hint: "Atajos: A–D o 1–4 para responder · Enter para continuar" },
-    nlp: { name: "Ejercicio 1: NLP y bibliotecas", badge: "💬 NLP y bibliotecas", unit: "situaciones", hint: "Elige el concepto y la biblioteca · Atajos: A–E o 1–5 · Enter para continuar" },
+    nlp: { name: "Ejercicio 1: NLP y bibliotecas", badge: "💬 NLP y bibliotecas", unit: "situaciones", hint: "Elige el concepto y la biblioteca · Atajos: A–F o 1–6 · Enter para continuar" },
     regre: { name: "Ejercicio 2: tipo de regresión", badge: "📈 Tipo de regresión", unit: "casos", hint: "Atajos: A–D o 1–4 para responder · Enter para continuar" },
-    examen: { name: "Simulación de examen", badge: "🎓 Examen", unit: "preguntas", hint: "Examen: 20 de teoría y 5 de práctica (3 de NLP y 2 de regresión) · Atajos: A–E o 1–5 · Enter para continuar" }
+    examen: { name: "Simulación de examen", badge: "🎓 Examen", unit: "preguntas", hint: "Examen: 20 de teoría y 5 de práctica (3 de NLP y 2 de regresión) · Atajos: A–F o 1–6 · Enter para continuar" }
   };
   // Tests normales (el examen no tiene tarjeta propia ni cuenta para la probabilidad)
   const TESTS = Object.keys(MODES).filter((k) => k !== "examen");
@@ -426,9 +426,9 @@
     }
     if (answered) return;
     const item = QUESTIONS[order[current]];
-    const keys = ["a", "b", "c", "d", "e"];
+    const keys = ["a", "b", "c", "d", "e", "f"];
     let idx = keys.indexOf(k);
-    if (idx === -1 && /^[1-5]$/.test(k)) idx = Number(k) - 1;
+    if (idx === -1 && /^[1-6]$/.test(k)) idx = Number(k) - 1;
     const n = picks.indexOf(null); // primera parte sin responder
     if (n !== -1 && idx >= 0 && idx < item.partes[n].o.length) choose(n, idx);
   });
