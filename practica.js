@@ -3,17 +3,16 @@
 
 // Ejercicio 1: cada situación tiene DOS respuestas: concepto de NLP (c) y biblioteca (b).
 // c: 0 = Autocompletado y corrección, 1 = Análisis de sentimientos, 2 = Temas o similitudes,
-//    3 = Corregir textos y traducir frases, 4 = Chatbot, 5 = Análisis de sentimientos y chatbot sencillo (solo en la q)
-// b: 0 = Gensim, 1 = NLTK, 2 = SpaCy, 3 = TextBlob
+//    3 = Corregir textos y traducir frases, 4 = Chatbot
+// b: 0 = Gensim, 1 = NLTK, 2 = SpaCy, 3 = TextBlob, 4 = NLTK y chatbot sencillo (solo en la q)
 const NLP_CONCEPTOS = [
   "Autocompletado y corrección",
   "Análisis de sentimientos",
   "Encontrar temas o similitudes entre textos",
   "Corregir textos y traducir frases",
-  "Chatbot",
-  "Análisis de sentimientos y chatbot sencillo"
+  "Chatbot"
 ];
-const NLP_BIBLIOTECAS = ["Gensim", "NLTK", "SpaCy", "TextBlob"];
+const NLP_BIBLIOTECAS = ["Gensim", "NLTK", "SpaCy", "TextBlob", "NLTK y chatbot sencillo"];
 
 const PRACTICA_NLP = [
   { n: "a", q: "Una empresa de transporte analiza los mensajes que recibe de sus usuarios para conocer si están satisfechos o enfadados con el servicio.", c: 1, b: 1, j: "Quiere saber si la opinión es buena o mala: análisis de sentimientos, con NLTK." },
@@ -33,7 +32,7 @@ const PRACTICA_NLP = [
   { n: "ñ", q: "Un restaurante analiza los comentarios escritos que dejan sus clientes para identificar si las opiniones sobre la comida y el servicio son favorables o desfavorables.", c: 1, b: 1, j: "Quiere saber si la opinión es buena o mala: análisis de sentimientos, con NLTK." },
   { n: "o", q: "Una asociación dispone de muchos textos informativos sobre actividades y quiere descubrir cuáles contienen información sobre asuntos similares.", c: 2, b: 0, j: "Busca asuntos o parecidos entre muchos textos: temas y similitudes, con Gensim." },
   { n: "p", q: "Una persona redacta una carta de presentación y una herramienta digital le ayuda a corregir errores sencillos en el texto.", c: 3, b: 3, j: "Traducir o corregir un texto es una tarea sencilla de texto: TextBlob." },
-  { n: "q", q: "Una empresa de viajes utiliza un asistente virtual que responde a preguntas básicas de los usuarios sobre equipaje, reservas y horarios de salida.", c: 5, b: 1, j: "NLTK sirve para analizar sentimientos y para chatbots sencillos, como este asistente virtual." },
+  { n: "q", q: "Una empresa de viajes utiliza un asistente virtual que responde a preguntas básicas de los usuarios sobre equipaje, reservas y horarios de salida.", c: 1, b: 4, j: "NLTK sirve para analizar sentimientos y para hacer chatbots sencillos." },
   { n: "r", q: "Una empresa recibe miles de documentos internos y quiere descubrir qué asuntos aparecen con mayor frecuencia en ellos.", c: 2, b: 0, j: "Busca asuntos o parecidos entre muchos textos: temas y similitudes, con Gensim." }
 ].map((p) => ({
   t: "nlp", n: p.n, q: p.q, j: p.j,
