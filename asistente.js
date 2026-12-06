@@ -125,17 +125,17 @@
     const abrir = typeof force === "boolean" ? force : panel.classList.contains("hidden");
     panel.classList.toggle("hidden", !abrir);
     if (abrir) {
-      // Si el chat de la derecha está abierto, se cierra para que no se solapen
-      const chat = $("chat-panel");
-      if (chat && !chat.classList.contains("hidden") && $("chat-close")) $("chat-close").click();
+      // Si el ranking de la derecha está abierto, se cierra para que no se solapen
+      const rk = $("rk-panel");
+      if (rk && !rk.classList.contains("hidden") && $("rk-close")) $("rk-close").click();
       list.scrollTop = list.scrollHeight;
       input.focus();
     }
   }
   fab.addEventListener("click", () => toggle());
   $("ay-close").addEventListener("click", () => toggle(false));
-  const chatFab = $("chat-fab");
-  if (chatFab) chatFab.addEventListener("click", () => toggle(false));
+  const rkFab = $("rk-fab");
+  if (rkFab) rkFab.addEventListener("click", () => toggle(false));
 
   // Solo se muestra en el menú de inicio
   function ajustar(estado) {

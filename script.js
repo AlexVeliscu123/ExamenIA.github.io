@@ -115,6 +115,8 @@
     if (ready) box.setAttribute("tabindex", "0"); else box.removeAttribute("tabindex");
     box.querySelector(".prob-label").textContent = ready ? "🎓 ¿Te crees preparado para el examen?" : "🎯 Aprobar";
     $("prob-val").textContent = p === null ? "Haz un test" : ready ? `${p}% · Hacer examen →` : `${p}%`;
+    window.__prob = p;
+    window.dispatchEvent(new CustomEvent("probabilidad", { detail: p }));
     box.style.setProperty("--prob-color", p === null ? "var(--muted)" : p >= 70 ? "var(--ok)" : p >= 40 ? "var(--primary)" : "var(--bad)");
     box.title = p === null
       ? "Haz algún test para calcular tu probabilidad de aprobar"

@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#6366f1">
   <title>Test de Inteligencia Artificial</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=7">
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=19">
   <script>
     // Aplica el tema guardado antes de pintar la página (evita parpadeos)
     try {
@@ -163,21 +163,14 @@
 
   </main>
 
-  <!-- Mini chat en vivo -->
-  <button type="button" id="chat-fab" class="chat-fab hidden" aria-label="Abrir chat">
-    💬<span id="chat-badge" class="chat-badge hidden">0</span>
-  </button>
-  <section id="chat-panel" class="chat-panel hidden" aria-label="Chat en vivo">
+  <!-- Ranking: de mejor a peor probabilidad de aprobar (abajo a la derecha) -->
+  <button type="button" id="rk-fab" class="chat-fab hidden" aria-label="Abrir ranking">🏆</button>
+  <section id="rk-panel" class="chat-panel hidden" aria-label="Ranking">
     <div class="chat-head">
-      <span>💬</span>
-      <input id="chat-name" type="text" placeholder="Tu nombre" aria-label="Tu nombre">
-      <button type="button" id="chat-close" class="chat-close" aria-label="Cerrar chat">✕</button>
+      <span>🏆 Ranking · probabilidad de aprobar</span>
+      <button type="button" id="rk-close" class="chat-close" aria-label="Cerrar ranking">✕</button>
     </div>
-    <div id="chat-list" class="chat-list"></div>
-    <form id="chat-form" class="chat-form">
-      <input id="chat-input" type="text" placeholder="Escribe un mensaje…" autocomplete="off">
-      <button type="submit">Enviar</button>
-    </form>
+    <div id="rk-list" class="chat-list"></div>
   </section>
 
   <!-- Mini asistente de los tests (abajo a la izquierda) -->
@@ -197,9 +190,9 @@
   <script src="nombre.js?v=1"></script>
   <script src="questions.js?v=8"></script>
   <script src="practica.js?v=9"></script>
-  <script src="script.js?v=13"></script>
-  <script src="asistente.js?v=2"></script>
+  <script src="script.js?v=14"></script>
+  <script src="asistente.js?v=3"></script>
   <script type="module" src="presencia.js?v=11"></script>
-  <script type="module" src="chat.js?v=5"></script>
+  <script type="module" src="ranking.js?v=1"></script>
 </body>
 </html>

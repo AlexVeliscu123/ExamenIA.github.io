@@ -9,18 +9,22 @@
     },
     "usuarios": {
       ".read": true,
-      ".indexOn": ["ts"],
+      ".indexOn": [
+        "ts"
+      ],
       "$id": {
         ".write": "newData.exists() || data.child('ts').val() < now - 86400000",
         ".validate": "newData.hasChildren(['n','ts']) && newData.child('n').isString() && newData.child('n').val().length >= 2 && newData.child('n').val().length <= 20 && newData.child('ts').isNumber() && newData.child('ts').val() <= now"
       }
     },
-    "chat": {
+    "ranking": {
       ".read": true,
-      ".indexOn": ["ts"],
+      ".indexOn": [
+        "p"
+      ],
       "$id": {
-        ".write": "!data.exists() || (!newData.exists() && data.child('ts').val() < now - 43200000)",
-        ".validate": "newData.hasChildren(['n','t','ts']) && newData.child('n').isString() && newData.child('n').val().length <= 20 && newData.child('t').isString() && newData.child('t').val().length <= 200 && newData.child('ts').val() == now"
+        ".write": "newData.exists()",
+        ".validate": "newData.hasChildren(['n','p','ts']) && newData.child('n').isString() && newData.child('n').val().length >= 2 && newData.child('n').val().length <= 20 && newData.child('p').isNumber() && newData.child('p').val() >= 0 && newData.child('p').val() <= 100 && newData.child('ts').val() == now"
       }
     }
   }
