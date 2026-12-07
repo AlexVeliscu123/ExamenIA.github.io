@@ -5,12 +5,12 @@
     teoria: { name: "Test teórico", badge: "📘 Test teórico", unit: "preguntas", hint: "Atajos: A–D o 1–4 para responder · Enter para continuar" },
     nlp: { name: "Ejercicio 1: NLP y bibliotecas", badge: "💬 NLP y bibliotecas", unit: "situaciones", hint: "Elige el concepto y la biblioteca · Atajos: A–F o 1–6 · Enter para continuar" },
     regre: { name: "Ejercicio 2: tipo de regresión", badge: "📈 Tipo de regresión", unit: "casos", hint: "Atajos: A–D o 1–4 para responder · Enter para continuar" },
-    examen: { name: "Simulación de examen", badge: "🎓 Examen", unit: "preguntas", hint: "Examen: 20 de teoría y 5 de práctica (3 de NLP y 2 de regresión) · Atajos: A–F o 1–6 · Enter para continuar" }
+    examen: { name: "Simulación de examen", badge: "🎓 Examen", unit: "preguntas", hint: "Examen: 20 de teoría y 8 de práctica (4 de NLP y 4 de regresión) · Atajos: A–F o 1–6 · Enter para continuar" }
   };
   // Tests normales (el examen no tiene tarjeta propia ni cuenta para la probabilidad)
   const TESTS = Object.keys(MODES).filter((k) => k !== "examen");
   // Cuántas preguntas aleatorias de cada parte entran en el examen
-  const EXAMEN = { teoria: 20, nlp: 3, regre: 2 };
+  const EXAMEN = { teoria: 20, nlp: 4, regre: 4 };
   const PROB_EXAMEN = 80; // % de probabilidad a partir del cual se desbloquea el examen
 
   // Tipo por defecto, numeración y partes (cada pregunta tiene una o varias respuestas que elegir)
